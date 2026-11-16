@@ -4,6 +4,7 @@ import AuthenticatedLayout from '../../Layouts/AuthenticatedLayout';
 import StatCard from '../../Components/StatCard';
 import Pagination from '../../Components/Pagination';
 import ConfirmDialog from '../../Components/ConfirmDialog';
+import { useTranslation } from '../../Utils/i18n';
 import { 
     Bell, 
     BellRing, 
@@ -28,6 +29,7 @@ import {
 
 export default function NotificationsIndex({ notifications, filters = {}, stats = {} }) {
     const { auth } = usePage().props;
+    const { t, isAr } = useTranslation();
     const user = auth?.user;
 
     const [search, setSearch] = useState(filters?.search || '');

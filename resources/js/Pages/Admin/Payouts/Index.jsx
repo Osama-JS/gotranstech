@@ -5,6 +5,7 @@ import AdminPageHeader from '../../../Components/AdminPageHeader';
 import Modal from '../../../Components/Modal';
 import Pagination from '../../../Components/Pagination';
 import Select2 from '../../../Components/Select2';
+import { useTranslation } from '../../../Utils/i18n';
 import { 
     Zap, 
     Search, 
@@ -28,6 +29,7 @@ import {
 } from 'lucide-react';
 
 export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}, banks = [], filters = {} }) {
+    const { t, isAr } = useTranslation();
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || '');
     const [typeFilter, setTypeFilter] = useState(filters.payout_type || '');
@@ -122,75 +124,75 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
     };
 
     return (
-        <AuthenticatedLayout title="إدارة التحويلات البنكية الفورية (HyperPay Payouts)">
-            <Head title="إدارة التحويلات البنكية الفورية (HyperPay Payouts)" />
+        <AuthenticatedLayout title={t('admin.payouts.title')}>
+            <Head title={t('admin.payouts.page_title')} />
 
             <div className="space-y-6 pb-12 max-w-7xl mx-auto">
                 {/* Page Header */}
                 <AdminPageHeader
-                    title="إدارة التحويلات البنكية الفورية (HyperPay Payouts)"
-                    subtitle="مراجعة واعتماد طلبات الصرف الفوري للمستثمرين وشركات النقل عبر نظام سريع IPS والتحقق من الآيبان"
+                    title={t('admin.payouts.title')}
+                    subtitle={t('admin.payouts.subtitle')}
                     breadcrumbs={[
-                        { label: 'الرئيسية', url: route('admin.dashboard') },
-                        { label: 'التحويلات البنكية الفورية' }
+                        { label: t('common.home'), url: route('admin.dashboard') },
+                        { label: t('admin.payouts.breadcrumbs_payouts') }
                     ]}
                     icon={Zap}
                     iconColor="text-emerald-400"
-                    badge={{ text: 'سريع IPS - فوري 24/7', color: 'success' }}
+                    badge={{ text: t('admin.payouts.badge'), color: 'success' }}
                 />
 
                 {/* Metrics Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="glass-panel p-5 rounded-2xl border border-amber-500/20 bg-slate-900/60 shadow-xl relative overflow-hidden">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-amber-400">بانتظار الاعتماد المالي</span>
+                            <span className="text-xs font-bold text-amber-400">{t('admin.payouts.card_pending')}</span>
                             <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
                                 <Clock className="w-4 h-4" />
                             </div>
                         </div>
                         <div className="text-2xl font-black text-white mb-1">
-                            {Number(metrics.pending_amount || 0).toLocaleString()} <span className="text-xs font-normal text-slate-400">ر.س</span>
+                            {Number(metrics.pending_amount || 0).toLocaleString()} <span className="text-xs font-normal text-slate-400">{t('common.sar')}</span>
                         </div>
-                        <span className="text-[11px] text-amber-300 font-medium">{metrics.pending_count || 0} طلب سحب معلق بانتظار مصادقة المدير</span>
+                        <span className="text-[11px] text-amber-300 font-medium">{t('admin.payouts.card_pending_desc', { count: metrics.pending_count || 0 })}</span>
                     </div>
 
                     <div className="glass-panel p-5 rounded-2xl border border-blue-500/20 bg-slate-900/60 shadow-xl relative overflow-hidden">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-blue-400">قيد المعالجة البنكية (سريع)</span>
+                            <span className="text-xs font-bold text-blue-400">{t('admin.payouts.card_processing')}</span>
                             <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
                                 <RefreshCw className="w-4 h-4" />
                             </div>
                         </div>
                         <div className="text-2xl font-black text-white mb-1">
-                            {Number(metrics.processing_amount || 0).toLocaleString()} <span className="text-xs font-normal text-slate-400">ر.س</span>
+                            {Number(metrics.processing_amount || 0).toLocaleString()} <span className="text-xs font-normal text-slate-400">{t('common.sar')}</span>
                         </div>
-                        <span className="text-[11px] text-blue-300 font-medium">{metrics.processing_count || 0} حوالة أرسلت للبنك بانتظار تأكيد التسوية</span>
+                        <span className="text-[11px] text-blue-300 font-medium">{t('admin.payouts.card_processing_desc', { count: metrics.processing_count || 0 })}</span>
                     </div>
 
                     <div className="glass-panel p-5 rounded-2xl border border-emerald-500/20 bg-slate-900/60 shadow-xl relative overflow-hidden">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-emerald-400">تم التحويل بنجاح</span>
+                            <span className="text-xs font-bold text-emerald-400">{t('admin.payouts.card_completed')}</span>
                             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
                                 <CheckCircle2 className="w-4 h-4" />
                             </div>
                         </div>
                         <div className="text-2xl font-black text-white mb-1">
-                            {Number(metrics.completed_amount || 0).toLocaleString()} <span className="text-xs font-normal text-slate-400">ر.س</span>
+                            {Number(metrics.completed_amount || 0).toLocaleString()} <span className="text-xs font-normal text-slate-400">{t('common.sar')}</span>
                         </div>
-                        <span className="text-[11px] text-emerald-300 font-medium">{metrics.completed_count || 0} عملية سحب مكتملة ومقيدة بالدفاتر</span>
+                        <span className="text-[11px] text-emerald-300 font-medium">{t('admin.payouts.card_completed_desc', { count: metrics.completed_count || 0 })}</span>
                     </div>
 
                     <div className="glass-panel p-5 rounded-2xl border border-rose-500/20 bg-slate-900/60 shadow-xl relative overflow-hidden">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-bold text-rose-400">عمليات مرفوضة / متعثرة</span>
+                            <span className="text-xs font-bold text-rose-400">{t('admin.payouts.card_failed')}</span>
                             <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400">
                                 <XCircle className="w-4 h-4" />
                             </div>
                         </div>
                         <div className="text-2xl font-black text-white mb-1">
-                            {metrics.failed_count || 0} <span className="text-xs font-normal text-slate-400">عملية</span>
+                            {metrics.failed_count || 0} <span className="text-xs font-normal text-slate-400">{t('common.task')}</span>
                         </div>
-                        <span className="text-[11px] text-rose-300 font-medium">تم رفضها إدارياً أو تعثرت بنكياً واستردت مبالغها</span>
+                        <span className="text-[11px] text-rose-300 font-medium">{t('admin.payouts.card_failed_desc')}</span>
                     </div>
                 </div>
 
@@ -198,61 +200,61 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                 <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-slate-900/70 shadow-xl space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                         <div className="lg:col-span-2">
-                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">البحث السريع</label>
+                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">{t('admin.payouts.search_label')}</label>
                             <div className="relative">
-                                <Search className="w-4 h-4 text-slate-500 absolute right-3.5 top-3" />
+                                <Search className={`w-4 h-4 text-slate-500 absolute ${isAr ? 'right-3.5' : 'left-3.5'} top-3`} />
                                 <input
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleApplyFilters()}
-                                    placeholder="رقم المرجع، اسم المستفيد، الجوال..."
-                                    className="w-full bg-slate-950 border border-slate-700/80 rounded-xl pr-10 pl-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                                    placeholder={t('admin.payouts.search_placeholder')}
+                                    className={`w-full bg-slate-950 border border-slate-700/80 rounded-xl ${isAr ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'} py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500`}
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">حالة الحوالة</label>
+                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">{t('admin.payouts.status_filter_label')}</label>
                             <Select2
                                 value={statusFilter}
                                 onChange={(val) => setStatusFilter(val)}
                                 options={[
-                                    { value: '', label: 'كافة الحالات' },
-                                    { value: 'pending_approval', label: 'بانتظار الاعتماد المالي' },
-                                    { value: 'processing', label: 'قيد المعالجة البنكية' },
-                                    { value: 'completed', label: 'تم التحويل بنجاح' },
-                                    { value: 'rejected', label: 'مرفوض إدارياً' },
-                                    { value: 'failed', label: 'فشل بنكياً' },
+                                    { value: '', label: t('admin.payouts.status_all') },
+                                    { value: 'pending_approval', label: t('admin.payouts.status_pending') },
+                                    { value: 'processing', label: t('admin.payouts.status_processing') },
+                                    { value: 'completed', label: t('admin.payouts.status_completed') },
+                                    { value: 'rejected', label: t('admin.payouts.status_rejected') },
+                                    { value: 'failed', label: t('admin.payouts.status_failed') },
                                 ]}
-                                placeholder="اختر الحالة..."
+                                placeholder={t('admin.payouts.status_all')}
                             />
                         </div>
 
                         <div>
-                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">جهة السحب</label>
+                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">{t('admin.payouts.type_filter_label')}</label>
                             <Select2
                                 value={typeFilter}
                                 onChange={(val) => setTypeFilter(val)}
                                 options={[
-                                    { value: '', label: 'كافة الجهات' },
-                                    { value: 'investor_commission', label: 'أرباح مستثمر (Commission)' },
-                                    { value: 'company_funding', label: 'تمويل شركة نقل (Company)' },
+                                    { value: '', label: t('admin.payouts.type_all') },
+                                    { value: 'investor_commission', label: t('admin.payouts.type_investor') },
+                                    { value: 'company_funding', label: t('admin.payouts.type_company') },
                                 ]}
-                                placeholder="اختر النوع..."
+                                placeholder={t('admin.payouts.type_all')}
                             />
                         </div>
 
                         <div>
-                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">البنك المستلم</label>
+                            <label className="text-[11px] font-bold text-slate-400 block mb-1.5">{t('admin.payouts.bank_filter_label')}</label>
                             <Select2
                                 value={bankFilter}
                                 onChange={(val) => setBankFilter(val)}
                                 options={[
-                                    { value: '', label: 'كافة البنوك المعتمدة' },
+                                    { value: '', label: t('admin.payouts.bank_all') },
                                     ...banks.map(b => ({ value: String(b.id), label: `${b.name} (${b.code})` }))
                                 ]}
-                                placeholder="اختر البنك..."
+                                placeholder={t('admin.payouts.bank_all')}
                             />
                         </div>
 
@@ -263,13 +265,13 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                 className="flex-1 py-2 bg-[#6320EE] hover:bg-[#5218cc] text-white rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                             >
                                 <Filter className="w-3.5 h-3.5" />
-                                <span>فلترة</span>
+                                <span>{t('common.filter')}</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={handleResetFilters}
                                 className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition-all cursor-pointer"
-                                title="إعادة تعيين"
+                                title={t('common.reset')}
                             >
                                 <RefreshCw className="w-4 h-4" />
                             </button>
@@ -283,20 +285,20 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                         <table className="w-full text-right text-xs">
                             <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 text-[11px] font-bold">
                                 <tr>
-                                    <th className="py-3.5 px-4">مرجع الحوالة</th>
-                                    <th className="py-3.5 px-4">المستفيد / الحساب</th>
-                                    <th className="py-3.5 px-4">البنك وكود BIC</th>
-                                    <th className="py-3.5 px-4">المبلغ</th>
-                                    <th className="py-3.5 px-4">الحالة</th>
-                                    <th className="py-3.5 px-4">التاريخ والتدقيق</th>
-                                    <th className="py-3.5 px-4 text-center">الإجراءات</th>
+                                    <th className="py-3.5 px-4">{t('admin.payouts.th_ref')}</th>
+                                    <th className="py-3.5 px-4">{t('admin.payouts.th_beneficiary')}</th>
+                                    <th className="py-3.5 px-4">{t('admin.payouts.th_bank')}</th>
+                                    <th className="py-3.5 px-4">{t('admin.payouts.th_amount')}</th>
+                                    <th className="py-3.5 px-4">{t('admin.payouts.th_status')}</th>
+                                    <th className="py-3.5 px-4">{t('admin.payouts.th_date')}</th>
+                                    <th className="py-3.5 px-4 text-center">{t('admin.payouts.th_actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60 text-slate-300">
                                 {payouts.data.length === 0 ? (
                                     <tr>
                                         <td colSpan="7" className="py-12 text-center text-slate-500">
-                                            لا توجد طلبات تحويل بنكي مطابقة لمعايير البحث الحالية
+                                            {t('admin.payouts.no_payouts')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -314,11 +316,11 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                                     <div className="flex items-center gap-1 mt-1">
                                                         {p.payout_type === 'investor_commission' ? (
                                                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/10 text-violet-400 border border-violet-500/20">
-                                                                أرباح مستثمر
+                                                                {t('admin.payouts.type_investor_badge')}
                                                             </span>
                                                         ) : (
                                                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                                                تمويل شركة
+                                                                {t('admin.payouts.type_company_badge')}
                                                             </span>
                                                         )}
                                                         {p.payout_id && (
@@ -383,16 +385,16 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                                 <td className="py-3.5 px-4 text-[11px] text-slate-400">
                                                     <div className="flex items-center gap-1 font-mono text-[10px]">
                                                         <Calendar className="w-3 h-3 text-slate-500" />
-                                                        <span>{new Date(p.created_at).toLocaleDateString('ar-SA')}</span>
+                                                        <span>{new Date(p.created_at).toLocaleDateString(isAr ? 'ar-SA' : 'en-US')}</span>
                                                     </div>
                                                     {p.approver && (
                                                         <div className="text-[10px] text-emerald-400 mt-0.5">
-                                                            اعتماد: {p.approver.name}
+                                                            {t('admin.payouts.approved_by', { name: p.approver.name })}
                                                         </div>
                                                     )}
                                                     {p.rejector && (
                                                         <div className="text-[10px] text-rose-400 mt-0.5">
-                                                            رفض: {p.rejector.name}
+                                                            {t('admin.payouts.rejected_by', { name: p.rejector.name })}
                                                         </div>
                                                     )}
                                                 </td>
@@ -404,7 +406,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                                             type="button"
                                                             onClick={() => openDetailsModal(p)}
                                                             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
-                                                            title="عرض التفاصيل الكاملة"
+                                                            title={t('admin.payouts.btn_details')}
                                                         >
                                                             <Eye className="w-3.5 h-3.5" />
                                                         </button>
@@ -415,10 +417,10 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                                                 type="button"
                                                                 onClick={() => openApproveModal(p)}
                                                                 className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition-all shadow-md shadow-emerald-600/20 flex items-center gap-1 cursor-pointer"
-                                                                title="اعتماد وصرف فوري عبر سريع"
+                                                                title={t('admin.payouts.btn_approve')}
                                                             >
                                                                 <Zap className="w-3.5 h-3.5" />
-                                                                <span>اعتماد وصرف</span>
+                                                                <span>{t('admin.payouts.btn_approve')}</span>
                                                             </button>
                                                         )}
 
@@ -428,7 +430,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                                                 type="button"
                                                                 onClick={() => openRejectModal(p)}
                                                                 className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors cursor-pointer"
-                                                                title="رفض الطلب"
+                                                                title={t('admin.payouts.btn_reject')}
                                                             >
                                                                 <XCircle className="w-3.5 h-3.5" />
                                                             </button>
@@ -441,7 +443,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                                                 onClick={() => handleCheckStatus(p)}
                                                                 disabled={checkingStatusId === p.id}
                                                                 className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 transition-colors cursor-pointer disabled:opacity-50"
-                                                                title="استعلام لحظي من البنك"
+                                                                title={t('admin.payouts.btn_query_bank')}
                                                             >
                                                                 <RefreshCw className={`w-3.5 h-3.5 ${checkingStatusId === p.id ? 'animate-spin' : ''}`} />
                                                             </button>
@@ -472,43 +474,43 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                             <div className="flex items-center gap-2 text-emerald-400">
                                 <ShieldCheck className="w-5 h-5" />
-                                <h3 className="font-bold text-white text-sm">تأكيد مصادقة وصرف الحوالة البنكية</h3>
+                                <h3 className="font-bold text-white text-sm">{t('admin.payouts.approve_modal_title')}</h3>
                             </div>
                             <button type="button" onClick={() => setApproveModalOpen(false)} className="text-slate-400 hover:text-white">✕</button>
                         </div>
 
                         <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
                             <div className="flex justify-between text-slate-300">
-                                <span>المستفيد:</span>
+                                <span>{t('admin.payouts.beneficiary_name')}:</span>
                                 <span className="font-bold text-white">{selectedPayout.beneficiary_details?.beneficiary_name || selectedPayout.user?.name}</span>
                             </div>
                             <div className="flex justify-between text-slate-300">
-                                <span>البنك المستلم:</span>
+                                <span>{t('admin.payouts.bank_name')}:</span>
                                 <span className="font-bold text-violet-300">{selectedPayout.beneficiary_details?.bank_name || selectedPayout.bank?.name}</span>
                             </div>
                             <div className="flex justify-between text-slate-300">
-                                <span>الآيبان البنكي:</span>
+                                <span>{t('admin.payouts.iban')}:</span>
                                 <span className="font-mono text-slate-200">{selectedPayout.beneficiary_details?.iban}</span>
                             </div>
                             <div className="flex justify-between text-slate-300 pt-2 border-t border-slate-800/80">
-                                <span className="font-bold">المبلغ المحول:</span>
+                                <span className="font-bold">{t('admin.payouts.th_amount')}:</span>
                                 <span className="font-black text-emerald-400 text-sm">{Number(selectedPayout.amount).toLocaleString()} SAR</span>
                             </div>
                         </div>
 
                         <div className="space-y-1.5 text-right">
                             <label className="text-xs font-semibold text-slate-300 block">
-                                كلمة مرور المشرف (Security Authorization) *
+                                {t('admin.payouts.manager_password')} *
                             </label>
                             <div className="relative">
-                                <Lock className="w-4 h-4 text-slate-500 absolute right-3.5 top-3" />
+                                <Lock className={`w-4 h-4 text-slate-500 absolute ${isAr ? 'right-3.5' : 'left-3.5'} top-3`} />
                                 <input
                                     type="password"
                                     required
                                     value={approveData.password}
                                     onChange={(e) => setApproveData('password', e.target.value)}
-                                    placeholder="أدخل كلمة مرور حسابك الإداري..."
-                                    className="w-full bg-slate-900 border border-slate-700 rounded-xl pr-10 pl-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                                    placeholder={t('admin.payouts.manager_password')}
+                                    className={`w-full bg-slate-900 border border-slate-700 rounded-xl ${isAr ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'} py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500`}
                                     autoFocus
                                 />
                             </div>
@@ -516,7 +518,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                 <span className="text-[11px] text-rose-400">{approveErrors.password}</span>
                             )}
                             <span className="text-[10px] text-slate-400 block mt-1">
-                                سيتم إرسال أمر التحويل البنكي الفوري مباشرة عبر بوابة HyperPay وقناة سريع IPS لحساب المستفيد.
+                                {t('admin.payouts.approve_modal_desc')}
                             </span>
                         </div>
 
@@ -526,7 +528,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                 onClick={() => setApproveModalOpen(false)}
                                 className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
                             >
-                                تراجع
+                                {t('common.cancel')}
                             </button>
                             <button
                                 type="submit"
@@ -538,7 +540,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                 ) : (
                                     <>
                                         <Zap className="w-3.5 h-3.5" />
-                                        <span>تأكيد والصرف الآن</span>
+                                        <span>{t('admin.payouts.btn_confirm_payout')}</span>
                                     </>
                                 )}
                             </button>
@@ -554,23 +556,23 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                             <div className="flex items-center gap-2 text-rose-400">
                                 <XCircle className="w-5 h-5" />
-                                <h3 className="font-bold text-white text-sm">رفض طلب التحويل البنكي</h3>
+                                <h3 className="font-bold text-white text-sm">{t('admin.payouts.reject_modal_title')}</h3>
                             </div>
                             <button type="button" onClick={() => setRejectModalOpen(false)} className="text-slate-400 hover:text-white">✕</button>
                         </div>
 
                         <p className="text-xs text-slate-300 leading-relaxed">
-                            سيتم رفض طلب التحويل البنكي للمرجع <span className="font-mono font-bold text-white">{selectedPayout.reference_id}</span> وإعادة مبلغ <span className="text-emerald-400 font-bold">{selectedPayout.amount} SAR</span> تلقائياً إلى محفظة المستفيد.
+                            {t('admin.payouts.reject_modal_title')} #{selectedPayout.reference_id} - <span className="text-emerald-400 font-bold">{selectedPayout.amount} SAR</span>
                         </p>
 
                         <div className="space-y-1.5 text-right">
-                            <label className="text-xs font-semibold text-slate-300 block">سبب الرفض البنكي / الإداري *</label>
+                            <label className="text-xs font-semibold text-slate-300 block">{t('admin.payouts.reject_reason_label')} *</label>
                             <textarea
                                 required
                                 rows={3}
                                 value={rejectData.rejection_reason}
                                 onChange={(e) => setRejectData('rejection_reason', e.target.value)}
-                                placeholder="مثال: تعذر التحقق من الحساب، رقم الآيبان غير متطابق مع اسم المستفيد..."
+                                placeholder={t('admin.payouts.reject_reason_placeholder')}
                                 className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500"
                             />
                             {rejectErrors.rejection_reason && (
@@ -584,14 +586,14 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                 onClick={() => setRejectModalOpen(false)}
                                 className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
                             >
-                                إلغاء
+                                {t('common.cancel')}
                             </button>
                             <button
                                 type="submit"
                                 disabled={rejecting || !rejectData.rejection_reason}
                                 className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-rose-600/30 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                             >
-                                {rejecting ? 'جاري الرفض...' : 'تأكيد الرفض وإعادة الرصيد'}
+                                {rejecting ? t('common.loading') : t('admin.payouts.btn_confirm_reject')}
                             </button>
                         </div>
                     </form>
@@ -605,37 +607,37 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                             <div className="flex items-center gap-2 text-violet-400">
                                 <Zap className="w-5 h-5" />
-                                <h3 className="font-bold text-white text-sm">تفاصيل الحوالة البنكية الكاملة</h3>
+                                <h3 className="font-bold text-white text-sm">{t('admin.payouts.details_modal_title')}</h3>
                             </div>
                             <button type="button" onClick={() => setDetailsModalOpen(false)} className="text-slate-400 hover:text-white">✕</button>
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 text-xs">
                             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <span className="text-slate-400 block text-[10px] mb-1">المرجع الداخلي:</span>
+                                <span className="text-slate-400 block text-[10px] mb-1">{t('admin.payouts.th_ref')}:</span>
                                 <span className="font-mono font-bold text-white">{selectedPayout.reference_id}</span>
                             </div>
                             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <span className="text-slate-400 block text-[10px] mb-1">رقم العملية لدى HyperPay:</span>
-                                <span className="font-mono font-bold text-violet-300">{selectedPayout.payout_id || 'لم يُحدد بعد'}</span>
+                                <span className="text-slate-400 block text-[10px] mb-1">{t('admin.payouts.system_response')}:</span>
+                                <span className="font-mono font-bold text-violet-300">{selectedPayout.payout_id || '—'}</span>
                             </div>
                             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <span className="text-slate-400 block text-[10px] mb-1">اسم المستفيد:</span>
+                                <span className="text-slate-400 block text-[10px] mb-1">{t('admin.payouts.beneficiary_name')}:</span>
                                 <span className="font-bold text-white">{selectedPayout.beneficiary_details?.beneficiary_name || '—'}</span>
                             </div>
                             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                                <span className="text-slate-400 block text-[10px] mb-1">البنك وكود السويفت BIC:</span>
+                                <span className="text-slate-400 block text-[10px] mb-1">{t('admin.payouts.bank_details')}:</span>
                                 <span className="font-bold text-slate-200">{selectedPayout.beneficiary_details?.bank_name} ({selectedPayout.beneficiary_details?.bic})</span>
                             </div>
                             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 col-span-2">
-                                <span className="text-slate-400 block text-[10px] mb-1">رقم الآيبان (IBAN):</span>
+                                <span className="text-slate-400 block text-[10px] mb-1">{t('admin.payouts.iban')}:</span>
                                 <span className="font-mono font-bold text-emerald-400 tracking-wider">{selectedPayout.beneficiary_details?.iban}</span>
                             </div>
                         </div>
 
                         {selectedPayout.webhook_payload && (
                             <div className="space-y-1">
-                                <span className="text-[11px] font-bold text-slate-400 block">بيانات استجابة البوابة (Webhook Payload):</span>
+                                <span className="text-[11px] font-bold text-slate-400 block">{t('admin.payouts.system_response')} (Webhook Payload):</span>
                                 <pre className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[10px] font-mono text-slate-300 overflow-x-auto max-h-40">
                                     {JSON.stringify(selectedPayout.webhook_payload, null, 2)}
                                 </pre>
@@ -648,7 +650,7 @@ export default function AdminPayoutsIndex({ payouts = { data: [] }, metrics = {}
                                 onClick={() => setDetailsModalOpen(false)}
                                 className="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
                             >
-                                إغلاق
+                                {t('common.close')}
                             </button>
                         </div>
                     </div>
