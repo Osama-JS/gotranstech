@@ -203,8 +203,8 @@ export default function NotificationSettings({ settings = [], roles = [], admins
                     iconColor="text-orange-400"
                     iconBg="bg-orange-500/15 border-orange-500/30"
                     breadcrumbs={[
-                        { label: t('admin.nav.home'), href: route('admin.dashboard') },
-                        { label: t('admin.nav.notifications') },
+                        { label: t('admin.nav.items.dashboard'), href: route('admin.dashboard') },
+                        { label: t('admin.nav.items.notifications_settings') },
                     ]}
                     actions={
                         <div className="flex items-center gap-2">
@@ -429,7 +429,7 @@ export default function NotificationSettings({ settings = [], roles = [], admins
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap mb-1">
                                                         <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                                                            {setting.title_ar}
+                                                            {isAr ? setting.title_ar : t(`admin.notifications.events.${setting.event_key}.title`, {}, setting.title_ar)}
                                                         </h4>
                                                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-violet-950/40 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-violet-900/40">
                                                             {setting.event_key}
@@ -443,7 +443,7 @@ export default function NotificationSettings({ settings = [], roles = [], admins
                                                         </span>
                                                     </div>
                                                     <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
-                                                        {setting.description_ar}
+                                                        {isAr ? setting.description_ar : t(`admin.notifications.events.${setting.event_key}.description`, {}, setting.description_ar)}
                                                     </p>
                                                 </div>
                                             </div>

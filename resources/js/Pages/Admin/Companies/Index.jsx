@@ -99,7 +99,7 @@ export default function AdminCompanies({ companies, stats, cities = [], filters 
         processing: keyProcessing,
         errors: keyErrors,
     } = useForm({
-        key_name: 'Production Server Key',
+        key_name: t('admin.companies.api_key_default_name'),
     });
 
     // Password Reset Form
@@ -181,7 +181,7 @@ export default function AdminCompanies({ companies, stats, cities = [], filters 
     // Open API Key Modal
     const handleOpenKeyModal = (comp) => {
         setSelectedCompany(comp);
-        setKeyData({ key_name: `Production Key - ${comp.company_name}` });
+        setKeyData({ key_name: t('admin.companies.api_key_name', { name: comp.company_name }) });
         setKeyModalOpen(true);
     };
 
@@ -246,15 +246,15 @@ export default function AdminCompanies({ companies, stats, cities = [], filters 
 
     const cityOptions = [
         { value: '', label: t('admin.companies.filter_all_cities') },
-        { value: t('admin.companies.city_riyadh'), label: `${t('admin.companies.city_riyadh')} (Riyadh)` },
-        { value: t('admin.companies.city_jeddah'), label: `${t('admin.companies.city_jeddah')} (Jeddah)` },
-        { value: t('admin.companies.city_dammam'), label: `${t('admin.companies.city_dammam')} (Dammam)` },
-        { value: t('admin.companies.city_makkah'), label: `${t('admin.companies.city_makkah')} (Makkah)` },
-        { value: t('admin.companies.city_madinah'), label: `${t('admin.companies.city_madinah')} (Madinah)` },
-        { value: t('admin.companies.city_khobar'), label: `${t('admin.companies.city_khobar')} (Khobar)` },
-        { value: t('admin.companies.city_qassim'), label: `${t('admin.companies.city_qassim')} (Qassim)` },
-        { value: t('admin.companies.city_abha'), label: `${t('admin.companies.city_abha')} (Abha)` },
-        { value: t('admin.companies.city_tabuk'), label: `${t('admin.companies.city_tabuk')} (Tabuk)` },
+        { value: t('admin.companies.city_riyadh'), label: t('admin.companies.city_riyadh') },
+        { value: t('admin.companies.city_jeddah'), label: t('admin.companies.city_jeddah') },
+        { value: t('admin.companies.city_dammam'), label: t('admin.companies.city_dammam') },
+        { value: t('admin.companies.city_makkah'), label: t('admin.companies.city_makkah') },
+        { value: t('admin.companies.city_madinah'), label: t('admin.companies.city_madinah') },
+        { value: t('admin.companies.city_khobar'), label: t('admin.companies.city_khobar') },
+        { value: t('admin.companies.city_qassim'), label: t('admin.companies.city_qassim') },
+        { value: t('admin.companies.city_abha'), label: t('admin.companies.city_abha') },
+        { value: t('admin.companies.city_tabuk'), label: t('admin.companies.city_tabuk') },
     ];
 
     return (

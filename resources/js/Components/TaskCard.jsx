@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Clock, ArrowLeft, ArrowRight, ShieldCheck, TrendingUp, Zap } from 'lucide-react';
 import Badge from './Badge';
+import { trans, useTranslation } from '../Utils/i18n';
 
 export default function TaskCard({ task, onFund, walletBalance = 0, investorShareRate = 70 }) {
+    const { t, locale } = useTranslation();
     const [timeLeft, setTimeLeft] = useState('');
     const [isExpired, setIsExpired] = useState(false);
 
@@ -12,12 +14,12 @@ export default function TaskCard({ task, onFund, walletBalance = 0, investorShar
             const diff = new Date(task.expires_at).getTime() - new Date().getTime();
             
             if (diff <= 0) {
-                setTimeLeft('انتهت الصلاحية');
+                setTimeLeft(trans('investor.task_card.expired', {}, locale));
                 setIsExpired(true);
             } else {
                 const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
                 const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-                setTimeLeft(`${minutes}د ${seconds}ث`);
+                setTimeLeft(trans('investor.task_card.time_remaining', { minutes, seconds }, locale));
                 setIsExpired(false);
             }
         };
@@ -25,7 +27,7 @@ export default function TaskCard({ task, onFund, walletBalance = 0, investorShar
         updateTimer();
         const interval = setInterval(updateTimer, 1000);
         return () => clearInterval(interval);
-    }, [task.expires_at]);
+    }, [task.expires_at, locale]);
 
     const fundingAmount = parseFloat(task.funding_amount);
     const companyRate = parseFloat(task.company_commission_rate || 10);
@@ -62,7 +64,7 @@ export default function TaskCard({ task, onFund, walletBalance = 0, investorShar
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-orange-500" />
-                    <span>{task.company?.company_name || 'شركة لوجستية معتمدة'}</span>
+                    <span>{task.company?.company_name || t('investor.task_card.verified_logistics_company')}</span>
                 </p>
 
                 {/* Route Box */}
@@ -70,14 +72,14 @@ export default function TaskCard({ task, onFund, walletBalance = 0, investorShar
                     <div className="flex items-start gap-2">
                         <div className="w-2 h-2 rounded-full bg-violet-500 mt-1.5 shrink-0" />
                         <div>
-                            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">نقطة الاستلام:</span>
+                            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">{t('investor.task_card.pickup_point')}</span>
                             <span className="font-semibold text-slate-800 dark:text-slate-200">{task.pickup_city} - {task.pickup_address}</span>
                         </div>
                     </div>
                     <div className="flex items-start gap-2">
                         <div className="w-2 h-2 rounded-full bg-orange-500 mt-1.5 shrink-0" />
                         <div>
-                            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">نقطة التسليم:</span>
+                            <span className="text-slate-500 dark:text-slate-400 block text-[10px]">{t('investor.task_card.dropoff_point')}</span>
                             <span className="font-semibold text-slate-800 dark:text-slate-200">{task.dropoff_city} - {task.dropoff_address}</span>
                         </div>
                     </div>
@@ -86,17 +88,17 @@ export default function TaskCard({ task, onFund, walletBalance = 0, investorShar
                 {/* Financial Summary */}
                 <div className="grid grid-cols-2 gap-2 mb-4 bg-slate-50 dark:bg-[#080B26]/60 p-3 rounded-xl border border-slate-200 dark:border-violet-900/30">
                     <div>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">مبلغ التمويل المطلوب:</span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block mb-0.5">{t('investor.task_card.funding_amount')}</span>
                         <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                            {fundingAmount.toLocaleString('en-US')} <span className="text-xs font-sans text-violet-600 dark:text-violet-300">ر.س</span>
+                            {fundingAmount.toLocaleString('en-US')} <span className="text-xs font-sans text-violet-600 dark:text-violet-300">{t('common.sar')}</span>
                         </span>
                     </div>
                     <div className="border-r border-slate-200 dark:border-violet-900/40 pr-2">
                         <span className="text-[11px] text-orange-600 dark:text-orange-400 block mb-0.5 font-medium flex items-center gap-1">
-                            <TrendingUp className="w-3 h-3" /> ربح المستثمر:
+                            <TrendingUp className="w-3 h-3" /> {t('investor.task_card.investor_profit')}
                         </span>
                         <span className="text-lg font-black text-orange-600 dark:text-orange-400 font-mono">
-                            +{investorCommission.toFixed(2)} <span className="text-xs font-sans">ر.س</span>
+                            +{investorCommission.toFixed(2)} <span className="text-xs font-sans">{t('common.sar')}</span>
                         </span>
                     </div>
                 </div>
@@ -114,11 +116,11 @@ export default function TaskCard({ task, onFund, walletBalance = 0, investorShar
                     }`}
                 >
                     <Zap className="w-4 h-4 text-orange-300" />
-                    {canFund ? 'تمويل المهمة فوريًا' : 'رصيدك غير كافٍ للشحن'}
+                    {canFund ? t('investor.task_card.fund_now') : t('investor.task_card.insufficient_balance')}
                 </button>
             ) : (
                 <div className="w-full py-2.5 px-4 bg-slate-100 dark:bg-[#070A1E]/80 rounded-xl text-center text-xs font-semibold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-violet-900/30">
-                    {task.status === 'funded' ? 'تم تمويل هذه المهمة' : 'غير متاحة للتمويل'}
+                    {task.status === 'funded' ? t('investor.task_card.already_funded') : t('investor.task_card.unavailable')}
                 </div>
             )}
         </div>
