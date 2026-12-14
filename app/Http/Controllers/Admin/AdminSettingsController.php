@@ -151,7 +151,8 @@ class AdminSettingsController extends Controller
             "تحديث إعدادات النظام للمجموعة ({$group}) بواسطة الإدارة"
         );
 
-        return back()->with('success', 'تم حفظ وتشفير الإعدادات بنجاح في قاعدة البيانات.');
+        return redirect()->route('admin.settings.index', ['group' => $group])
+            ->with('success', 'تم حفظ وتشفير الإعدادات بنجاح في قاعدة البيانات.');
     }
 
     public function testEmail(Request $request)
@@ -208,7 +209,8 @@ class AdminSettingsController extends Controller
             "إضافة بنك جديد ({$bank->name} - {$bank->code}) للبنوك المعتمدة للتحويلات الفورية"
         );
 
-        return back()->with('success', "تمت إضافة البنك ({$bank->name}) بنجاح.");
+        return redirect()->route('admin.settings.index', ['group' => 'banks'])
+            ->with('success', "تمت إضافة البنك ({$bank->name}) بنجاح.");
     }
 
     /**
@@ -248,7 +250,8 @@ class AdminSettingsController extends Controller
             "تحديث بيانات البنك ({$bank->name})"
         );
 
-        return back()->with('success', "تم تحديث بيانات البنك ({$bank->name}) بنجاح.");
+        return redirect()->route('admin.settings.index', ['group' => 'banks'])
+            ->with('success', "تم تحديث بيانات البنك ({$bank->name}) بنجاح.");
     }
 
     /**
@@ -270,7 +273,8 @@ class AdminSettingsController extends Controller
             "{$statusText} البنك ({$bank->name}) للتحويلات الفورية"
         );
 
-        return back()->with('success', "تم {$statusText} البنك ({$bank->name}) بنجاح.");
+        return redirect()->route('admin.settings.index', ['group' => 'banks'])
+            ->with('success', "تم {$statusText} البنك ({$bank->name}) بنجاح.");
     }
 
     /**
@@ -290,7 +294,8 @@ class AdminSettingsController extends Controller
             "حذف البنك ({$name}) من قائمة البنوك المعتمدة"
         );
 
-        return back()->with('success', "تم حذف البنك ({$name}) بنجاح.");
+        return redirect()->route('admin.settings.index', ['group' => 'banks'])
+            ->with('success', "تم حذف البنك ({$name}) بنجاح.");
     }
 
     protected function ensureDefaultSettingsExist(): void

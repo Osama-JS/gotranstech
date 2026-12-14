@@ -47,12 +47,30 @@ class AuthController extends Controller
 
             $this->auditLogService->log('login', $user, [], [], "تسجيل دخول ناجح للمستخدم {$user->name}");
 
+            // Clear any stale intended URL pointing to landing page or broken assets
+            $intended = $request->session()->pull('url.intended');
+            $isValidIntended = false;
+            if ($intended) {
+                $intendedPath = parse_url($intended, PHP_URL_PATH) ?: '/';
+                if ($user->isAdmin() && str_contains($intendedPath, '/admin')) {
+                    $isValidIntended = true;
+                } elseif ($user->isCompany() && str_contains($intendedPath, '/company')) {
+                    $isValidIntended = true;
+                } elseif ($user->isInvestor() && str_contains($intendedPath, '/investor')) {
+                    $isValidIntended = true;
+                }
+            }
+
+            if ($isValidIntended) {
+                return redirect()->to($intended);
+            }
+
             if ($user->isAdmin()) {
-                return redirect()->intended(route('admin.dashboard'));
+                return redirect()->route('admin.dashboard');
             } elseif ($user->isCompany()) {
-                return redirect()->intended(route('company.dashboard'));
+                return redirect()->route('company.dashboard');
             } else {
-                return redirect()->intended(route('investor.dashboard'));
+                return redirect()->route('investor.dashboard');
             }
         }
 

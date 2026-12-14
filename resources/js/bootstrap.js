@@ -12,7 +12,15 @@ window.__ = trans;
 if (typeof window !== 'undefined') {
     window.route = (name, params, absolute, config) => {
         try {
-            return route(name, params, absolute, config || window.Ziggy);
+            const ziggyConfig = config || window.Ziggy;
+            if (ziggyConfig && typeof ziggyConfig.url === 'string') {
+                let baseUrl = ziggyConfig.url.replace(/\/+$/, '');
+                if (window.location.protocol === 'https:' && baseUrl.startsWith('http://')) {
+                    baseUrl = baseUrl.replace(/^http:\/\//, 'https://');
+                }
+                ziggyConfig.url = baseUrl;
+            }
+            return route(name, params, absolute, ziggyConfig);
         } catch (e) {
             // Fallback for simple names if Ziggy routes aren't populated yet
             const fallbacks = {

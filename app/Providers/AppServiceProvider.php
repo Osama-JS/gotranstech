@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +23,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Force HTTPS scheme whenever APP_URL uses https or request is behind HTTPS proxy
+        if (
+            str_starts_with((string) config('app.url'), 'https://') ||
+            request()->header('X-Forwarded-Proto') === 'https' ||
+            request()->isSecure()
+        ) {
+            URL::forceScheme('https');
+        }
         // General B2B API Rate Limiter (Tiered by Company ID / API Key / IP)
         RateLimiter::for('api', function (Request $request) {
             $key = $request->attributes->get('apiKey')?->id
