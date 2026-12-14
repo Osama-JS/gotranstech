@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Truck,
     ShieldCheck,
@@ -35,6 +35,7 @@ import {
 import BrandLogo from '../../Components/BrandLogo';
 import UnderDevelopmentBanner from '../../Components/UnderDevelopmentBanner';
 import ThemeToggle from '../../Components/ThemeToggle';
+import { useTranslation } from '../../Utils/i18n';
 
 const LinkedinIcon = ({ className = "w-4 h-4" }) => (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -63,10 +64,17 @@ const YoutubeIcon = ({ className = "w-4 h-4" }) => (
 );
 
 export default function LandingIndex({ sections = {}, liveStats = {} }) {
-    const { auth, branding } = usePage().props;
+    const { auth, branding, locale } = usePage().props;
+    const { t, isAr } = useTranslation();
     const user = auth?.user;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+
+    const handleSwitchLocale = () => {
+        router.post(route('locale.switch'), {
+            locale: locale === 'ar' ? 'en' : 'ar',
+        });
+    };
 
     useEffect(() => {
         const handleScroll = () => {
@@ -110,11 +118,11 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
     const dashboardUrl = getDashboardUrl();
     const heroSec = sections?.hero || {};
     const heroSection = heroSec?.content || {};
-    const heroTitle = heroSec?.title_ar || 'منصة التمويل اللوجستي الذكية لربط المستثمرين بشركات النقل';
-    const heroSubtitle = heroSec?.subtitle_ar || 'حوّل تدفقاتك النقدية إلى أرباح حقيقية من خلال تمويل مهام الشحن والتوصيل اللوجستية بعوائد فورية ومضمونة.';
-    const heroBadge = heroSection?.badge_text || heroSection?.badge_ar || 'منصة التمويل والاستثمار اللوجستي المعتمدة بالمملكة 🇸🇦';
-    const heroPrimaryBtn = heroSection?.primary_button_text || heroSection?.cta_primary_text_ar || 'ابدأ الاستثمار الآن';
-    const heroSecondaryBtn = heroSection?.secondary_button_text || heroSection?.cta_secondary_text_ar || 'ربط الشركات اللوجستية (API)';
+    const heroTitle = (isAr ? heroSec?.title_ar : heroSec?.title_en) || t('landing.hero.title');
+    const heroSubtitle = (isAr ? heroSec?.subtitle_ar : heroSec?.subtitle_en) || t('landing.hero.subtitle');
+    const heroBadge = (isAr ? heroSection?.badge_text || heroSection?.badge_ar : heroSection?.badge_text_en) || t('landing.hero.badge');
+    const heroPrimaryBtn = (isAr ? heroSection?.primary_button_text || heroSection?.cta_primary_text_ar : heroSection?.primary_button_text_en) || t('landing.hero.primary_button');
+    const heroSecondaryBtn = (isAr ? heroSection?.secondary_button_text || heroSection?.cta_secondary_text_ar : heroSection?.secondary_button_text_en) || t('landing.hero.secondary_button');
     
     const statsSec = sections?.stats || {};
     const statsSection = statsSec?.content || {};
@@ -122,84 +130,96 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
     const featuresSection = sections?.features?.content || {};
     const faqSection = sections?.faq?.content || {};
     const footerSection = sections?.contact_footer?.content || {};
+    const getSectionText = (section, field, key) => (
+        (isAr ? section?.[`${field}_ar`] : section?.[`${field}_en`]) || t(key)
+    );
+    const getContentText = (content, field, key, legacyField = null) => (
+        content?.[`${field}_${isAr ? 'ar' : 'en'}`]
+        || (isAr ? content?.[field] || (legacyField ? content?.[legacyField] : null) : null)
+        || t(key)
+    );
 
     const [faqOpen, setFaqOpen] = useState(null);
 
     const defaultSteps = [
         {
-            step: 1,
-            title: 'شحن المحفظة الاستثمارية',
-            description: 'قم بإيداع رأس المال بأمان عبر التحويل البنكي المعتمد أو الدفع الإلكتروني الفوري HyperPay.'
+            title: t('landing.how.step_1_title'),
+            description: t('landing.how.step_1_description'),
         },
         {
-            step: 2,
-            title: 'استعراض المهام اللوجستية',
-            description: 'تصفح قائمة المهام اليومية الواردة لحظياً من شركات الشحن عبر الـ API مع تفاصيل المسار والعمولة.'
+            title: t('landing.how.step_2_title'),
+            description: t('landing.how.step_2_description'),
         },
         {
-            step: 3,
-            title: 'تمويل المهمة بضغطة زر',
-            description: 'اختر المهمة المناسبة وسيتم اقتطاع قيمتها من محفظتك وتوجيه التمويل مباشرة للشركة المنفذة.'
+            title: t('landing.how.step_3_title'),
+            description: t('landing.how.step_3_description'),
         },
         {
-            step: 4,
-            title: 'جني الأرباح الفورية',
-            description: 'استلم حصتك من عمولة المنصة فور تمويل المهمة وأعد استثمارها أو اطلب سحبها لحسابك البنكي.'
+            title: t('landing.how.step_4_title'),
+            description: t('landing.how.step_4_description'),
         },
     ];
 
-    const displaySteps = Array.isArray(howSection?.steps) && howSection.steps.length > 0 
-        ? howSection.steps 
+    const displaySteps = !isAr && Array.isArray(howSection?.steps_en) && howSection.steps_en.length > 0
+        ? howSection.steps_en
+        : isAr && Array.isArray(howSection?.steps) && howSection.steps.length > 0
+        ? howSection.steps
         : defaultSteps;
 
     const defaultInvestorFeatures = [
-        'عوائد استثمارية فورية على كل مهمة يتم تمويلها',
-        'عقود قانونية إلكترونية موثقة تضمن حقوق الأطراف',
-        'سحب وإيداع مرن مع دعم المدفوعات السعودية المعتمدة',
-        'لوحة تحكم تفاعلية وتقارير أداء ومحافظ مالية معزولة',
+        t('landing.features.investor_feature_1'),
+        t('landing.features.investor_feature_2'),
+        t('landing.features.investor_feature_3'),
+        t('landing.features.investor_feature_4'),
     ];
 
     const defaultCompanyFeatures = [
-        'سيولة فورية لتمويل وقود وصيانة ومصاريف رحلات النقل',
-        'ربط تقني فوري عبر RESTful APIs مع توثيق كامل للـ Webhooks',
-        'توليد سندات قبض ودين معتمدة بصيغة PDF فور سحب الرصيد',
-        'تتبع لحظي لحالة المهام وحركة السداد والمطابقات المالية',
+        t('landing.features.company_feature_1'),
+        t('landing.features.company_feature_2'),
+        t('landing.features.company_feature_3'),
+        t('landing.features.company_feature_4'),
     ];
 
-    const displayInvestorFeatures = Array.isArray(featuresSection?.investor_features) && featuresSection.investor_features.length > 0
+    const displayInvestorFeatures = !isAr && Array.isArray(featuresSection?.investor_features_en) && featuresSection.investor_features_en.length > 0
+        ? featuresSection.investor_features_en
+        : isAr && Array.isArray(featuresSection?.investor_features) && featuresSection.investor_features.length > 0
         ? featuresSection.investor_features
         : defaultInvestorFeatures;
 
-    const displayCompanyFeatures = Array.isArray(featuresSection?.company_features) && featuresSection.company_features.length > 0
+    const displayCompanyFeatures = !isAr && Array.isArray(featuresSection?.company_features_en) && featuresSection.company_features_en.length > 0
+        ? featuresSection.company_features_en
+        : isAr && Array.isArray(featuresSection?.company_features) && featuresSection.company_features.length > 0
         ? featuresSection.company_features
         : defaultCompanyFeatures;
 
     const defaultFaqs = [
         {
-            q: 'ما هو نموذج التمويل في منصة GoTransTech؟',
-            a: 'تقوم شركات الخدمات اللوجستية المعتمدة بربط أنظمتها عبر API لإرسال المهام والشحنات القابلة للتمويل. يقوم المستثمرون بشحن محافظهم واختيار المهام لتمويلها لحظياً، ويحصل المستثمر على نسبة متفق عليها من صافي عمولة المنصة فور تمويل المهمة.'
+            q: t('landing.faq.question_1'),
+            a: t('landing.faq.answer_1'),
         },
         {
-            q: 'ما هي طرق شحن محفظة الاستثمار المتاحة؟',
-            a: 'توفر المنصة خيارين معتمدين: الدفع الإلكتروني الفوري عبر بوابة HyperPay (مدى، فيزا، ماستركارد، Apple Pay)، أو عبر التحويل البنكي المباشر لحساب المنصة مع رفع صورة الإيصال للاعتماد.'
+            q: t('landing.faq.question_2'),
+            a: t('landing.faq.answer_2'),
         },
         {
-            q: 'كيف تضمن المنصة حقوق الأطراف والشفافية المالية؟',
-            a: 'تعتمد المنصة على نظام قيود محاسبية مزدوجة غير قابل للتلاعب (Double-Entry Ledger) مع عقود قانونية موثقة إلكترونياً، وتوليد مستندات PDF موقعة رقمياً لكل عملية سحب رصيد، مع عزل تام وتشفير لكافة العمليات.'
+            q: t('landing.faq.question_3'),
+            a: t('landing.faq.answer_3'),
         },
         {
-            q: 'كيف يمكن لشركات التوصيل والنقل اللوجستي الربط مع المنصة؟',
-            a: 'توفر المنصة بوابة برمجية مشفرة (API Gateway) تمكّن الشركات من توليد مفاتيح API وإرسال المهام اللوجستية واستقبال تحديثات Webhooks لحظية عند نجاح تمويل كل مهمة.'
+            q: t('landing.faq.question_4'),
+            a: t('landing.faq.answer_4'),
         }
     ];
 
-    const displayFaqs = Array.isArray(faqSection?.faqs) && faqSection.faqs.length > 0 
-        ? faqSection.faqs 
+    const displayFaqs = !isAr && Array.isArray(faqSection?.faqs_en) && faqSection.faqs_en.length > 0
+        ? faqSection.faqs_en
+        : isAr && Array.isArray(faqSection?.faqs) && faqSection.faqs.length > 0
+        ? faqSection.faqs
         : defaultFaqs;
 
     return (
-        <div className="relative min-h-screen w-full max-w-full bg-slate-50 dark:bg-[#06081B] text-slate-900 dark:text-slate-100 selection:bg-violet-600 selection:text-white font-sans overflow-x-hidden transition-colors duration-200">
-            <Head title="GoTransTech | نمول حركة الغد - منصة الاستثمار والتمويل اللوجستي" />
+        <div dir={isAr ? 'rtl' : 'ltr'} className="relative min-h-screen w-full max-w-full bg-slate-50 dark:bg-[#06081B] text-slate-900 dark:text-slate-100 selection:bg-violet-600 selection:text-white font-sans overflow-x-hidden transition-colors duration-200">
+            <Head title={t('landing.meta_title')} />
 
             {/* Background glowing orbs in GoTransTech Brand Colors - Strictly Contained with Zero Overflow */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 select-none">
@@ -221,14 +241,24 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
 
                     {/* Desktop Navigation Links */}
                     <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600 dark:text-slate-300">
-                        <a href="#how-it-works" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">آلية العمل</a>
-                        <a href="#features" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">المميزات</a>
-                        <a href="#api" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">ربط الشركات (API)</a>
-                        <a href="#faq" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">الأسئلة الشائعة</a>
+                        <a href="#how-it-works" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">{t('landing.navigation.how_it_works')}</a>
+                        <a href="#features" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">{t('landing.navigation.features')}</a>
+                        <a href="#api" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">{t('landing.navigation.api')}</a>
+                        <a href="#faq" className="hover:text-orange-500 dark:hover:text-orange-400 transition-colors">{t('landing.navigation.faq')}</a>
                     </nav>
 
                     {/* Desktop Action Buttons & Theme Toggle */}
                     <div className="hidden md:flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={handleSwitchLocale}
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-violet-950/40 dark:hover:bg-violet-900/50 border border-slate-200 dark:border-violet-800/40 transition-colors"
+                            title={t('common.change_language')}
+                            aria-label={`${t('common.change_language')}: ${t('common.lang_switch_target')}`}
+                        >
+                            <Globe className="w-4 h-4 text-orange-500" />
+                            <span>{t('common.lang_switch_target')}</span>
+                        </button>
                         <ThemeToggle />
 
                         {user ? (
@@ -237,7 +267,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                 className="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#6320EE] hover:bg-[#5217D4] text-white shadow-md shadow-violet-600/30 transition-all hover:scale-[1.02] flex items-center gap-2 cursor-pointer"
                             >
                                 <LayoutDashboard className="w-4 h-4" />
-                                <span>لوحة التحكم</span>
+                                <span>{t('landing.navigation.dashboard')}</span>
                             </Link>
                         ) : (
                             <>
@@ -245,13 +275,13 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                     href={route('login')}
                                     className="px-4 py-2 text-sm font-bold text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
                                 >
-                                    تسجيل الدخول
+                                    {t('landing.navigation.login')}
                                 </Link>
                                 <Link
                                     href={route('register')}
                                     className="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#6320EE] hover:bg-[#5217D4] text-white shadow-md shadow-violet-600/30 transition-all hover:scale-[1.02] cursor-pointer"
                                 >
-                                    إنشاء حساب جديد
+                                    {t('landing.navigation.register')}
                                 </Link>
                             </>
                         )}
@@ -259,6 +289,15 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
 
                     {/* Mobile Hamburger Button & Quick Action */}
                     <div className="flex md:hidden items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={handleSwitchLocale}
+                            className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-violet-900/50 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors"
+                            title={t('common.change_language')}
+                            aria-label={`${t('common.change_language')}: ${t('common.lang_switch_target')}`}
+                        >
+                            <Globe className="w-4 h-4 text-orange-500" />
+                        </button>
                         <ThemeToggle className="p-1.5" />
 
                         {user ? (
@@ -267,21 +306,21 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                 className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#6320EE] text-white flex items-center gap-1.5 shadow-sm"
                             >
                                 <LayoutDashboard className="w-3.5 h-3.5" />
-                                <span>لوحتي</span>
+                                <span>{t('landing.navigation.my_dashboard')}</span>
                             </Link>
                         ) : (
                             <Link
                                 href={route('login')}
                                 className="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-violet-900/50"
                             >
-                                دخول
+                                {t('landing.navigation.enter')}
                             </Link>
                         )}
                         <button
                             type="button"
                             onClick={() => setMobileMenuOpen(true)}
                             className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-violet-900/50 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:border-[#6320EE] flex items-center justify-center transition-all focus:outline-none cursor-pointer"
-                            aria-label="فتح القائمة الرئيسية"
+                            aria-label={t('landing.navigation.open_menu')}
                         >
                             <Menu className="w-5 h-5 text-orange-500 dark:text-orange-400" />
                         </button>
@@ -301,13 +340,13 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
 
             {/* Slide-in Drawer Container */}
             <aside
-                className={`fixed inset-y-0 right-0 z-50 w-[300px] sm:w-[350px] max-w-[85vw] bg-white dark:bg-[#070A24] border-s border-slate-200 dark:border-violet-900/60 shadow-2xl flex flex-col justify-between transition-all duration-300 ease-out md:hidden ${
+                className={`fixed inset-y-0 ${isAr ? 'right-0 border-s' : 'left-0 border-e'} z-50 w-[300px] sm:w-[350px] max-w-[85vw] bg-white dark:bg-[#070A24] border-slate-200 dark:border-violet-900/60 shadow-2xl flex flex-col justify-between transition-all duration-300 ease-out md:hidden ${
                     mobileMenuOpen 
                         ? 'translate-x-0 opacity-100 visible' 
-                        : 'translate-x-full opacity-0 invisible pointer-events-none'
+                        : isAr ? 'translate-x-full opacity-0 invisible pointer-events-none' : '-translate-x-full opacity-0 invisible pointer-events-none'
                 }`}
-                style={{ direction: 'rtl' }}
-                aria-label="القائمة الجانبية للموبايل"
+                style={{ direction: isAr ? 'rtl' : 'ltr' }}
+                aria-label={t('landing.navigation.mobile_menu')}
             >
                 <div className="overflow-y-auto flex-1 p-5 sm:p-6 no-scrollbar">
                     {/* Drawer Header with Close Button */}
@@ -326,17 +365,17 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             type="button"
                             onClick={() => setMobileMenuOpen(false)}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-rose-950/40 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-rose-400 border border-slate-200 dark:border-violet-900/60 transition-all text-xs font-bold cursor-pointer shadow-sm"
-                            aria-label="إغلاق القائمة"
-                            title="إغلاق القائمة (Esc)"
+                            aria-label={t('landing.navigation.close_menu')}
+                            title={t('landing.navigation.close_menu_esc')}
                         >
-                            <span>إغلاق</span>
+                            <span>{t('landing.navigation.close')}</span>
                             <X className="w-4 h-4 text-orange-500 dark:text-orange-400" />
                         </button>
                     </div>
 
                     {/* Drawer Nav Links */}
                     <nav className="my-5 space-y-1">
-                        <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-3 mb-2">أقسام المنصة</span>
+                        <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-3 mb-2">{t('landing.navigation.sections')}</span>
                         <a
                             href="#top"
                             onClick={() => setMobileMenuOpen(false)}
@@ -344,7 +383,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         >
                             <div className="flex items-center gap-3">
                                 <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                                <span>الرئيسية</span>
+                                <span>{t('landing.navigation.home')}</span>
                             </div>
                             <ChevronLeft className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         </a>
@@ -355,7 +394,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         >
                             <div className="flex items-center gap-3">
                                 <Layers className="w-4 h-4 text-orange-500 dark:text-orange-400" />
-                                <span>آلية العمل (4 خطوات)</span>
+                                <span>{t('landing.navigation.how_steps')}</span>
                             </div>
                             <ChevronLeft className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         </a>
@@ -366,7 +405,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         >
                             <div className="flex items-center gap-3">
                                 <TrendingUp className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                                <span>المميزات الاستثمارية</span>
+                                <span>{t('landing.navigation.investor_features')}</span>
                             </div>
                             <ChevronLeft className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         </a>
@@ -377,7 +416,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         >
                             <div className="flex items-center gap-3">
                                 <Code className="w-4 h-4 text-orange-500 dark:text-orange-400" />
-                                <span>ربط الشركات (API)</span>
+                                <span>{t('landing.navigation.api')}</span>
                             </div>
                             <ChevronLeft className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         </a>
@@ -388,7 +427,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         >
                             <div className="flex items-center gap-3">
                                 <HelpCircle className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                                <span>الأسئلة الشائعة</span>
+                                <span>{t('landing.navigation.faq')}</span>
                             </div>
                             <ChevronLeft className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         </a>
@@ -396,7 +435,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
 
                     {/* Dedicated Fast Access Portals */}
                     <div className="space-y-2 mb-5">
-                        <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-3 mb-1">بوابات الدخول السريع</span>
+                        <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-3 mb-1">{t('landing.navigation.quick_access')}</span>
                         <Link
                             href={user ? dashboardUrl : route('login')}
                             onClick={() => setMobileMenuOpen(false)}
@@ -405,8 +444,8 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <div className="flex items-center gap-2.5">
                                 <Wallet className="w-4 h-4 text-violet-600 dark:text-violet-400" />
                                 <div>
-                                    <div className="text-xs font-bold text-slate-900 dark:text-white">بوابة المستثمرين</div>
-                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">عوائد تمويل فورية وموثقة</div>
+                                    <div className="text-xs font-bold text-slate-900 dark:text-white">{t('landing.navigation.investor_portal')}</div>
+                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('landing.navigation.investor_returns')}</div>
                                 </div>
                             </div>
                             <ArrowLeft className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
@@ -419,8 +458,8 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <div className="flex items-center gap-2.5">
                                 <Truck className="w-4 h-4 text-orange-500 dark:text-orange-400" />
                                 <div>
-                                    <div className="text-xs font-bold text-slate-900 dark:text-white">بوابة الشركات اللوجستية</div>
-                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">سيولة فورية للشحنات اليومية</div>
+                                    <div className="text-xs font-bold text-slate-900 dark:text-white">{t('landing.navigation.company_portal')}</div>
+                                    <div className="text-[10px] text-slate-500 dark:text-slate-400">{t('landing.navigation.daily_liquidity')}</div>
                                 </div>
                             </div>
                             <ArrowLeft className="w-3.5 h-3.5 text-orange-500 dark:text-orange-400" />
@@ -430,6 +469,16 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
 
                 {/* Drawer Footer Auth & Contact */}
                 <div className="p-5 border-t border-slate-200 dark:border-violet-950/80 bg-slate-50 dark:bg-[#06081E] space-y-3">
+                    <button
+                        type="button"
+                        onClick={handleSwitchLocale}
+                        className="w-full py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-violet-900/50 flex items-center justify-center gap-2 transition-colors"
+                        title={t('common.change_language')}
+                        aria-label={`${t('common.change_language')}: ${t('common.lang_switch_target')}`}
+                    >
+                        <Globe className="w-4 h-4 text-orange-500" />
+                        <span>{t('common.lang_switch_target')}</span>
+                    </button>
                     {user ? (
                         <div className="space-y-2.5">
                             <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-violet-900/40">
@@ -447,7 +496,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                 className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#6320EE] hover:bg-[#5217D4] text-white flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30"
                             >
                                 <LayoutDashboard className="w-4 h-4" />
-                                <span>الانتقال إلى لوحة التحكم</span>
+                                <span>{t('landing.navigation.dashboard_link')}</span>
                             </Link>
                         </div>
                     ) : (
@@ -458,20 +507,20 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                 className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#6320EE] hover:bg-[#5217D4] text-white flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30"
                             >
                                 <Zap className="w-4 h-4 text-orange-400 fill-orange-400" />
-                                <span>إنشاء حساب جديد</span>
+                                <span>{t('landing.navigation.register')}</span>
                             </Link>
                             <Link
                                 href={route('login')}
                                 onClick={() => setMobileMenuOpen(false)}
                                 className="w-full py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-violet-900/50 flex items-center justify-center transition-colors"
                             >
-                                تسجيل الدخول
+                                {t('landing.navigation.login')}
                             </Link>
                         </div>
                     )}
 
                     <div className="text-center pt-2 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                        GoTransTech - نمول حركة الغد 🇸🇦
+                        {t('landing.navigation.slogan')}
                     </div>
                 </div>
             </aside>
@@ -563,10 +612,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                     </div>
                     <div>
                         <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">مؤشر نمو التمويل</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('landing.hero.funding_growth')}</span>
                             <span className="text-[9px] font-bold text-orange-600 dark:text-orange-400 font-mono">+28.4%</span>
                         </div>
-                        <div className="text-xs font-black text-slate-900 dark:text-white font-mono mt-0.5">3,450,000 ر.س</div>
+                        <div className="text-xs font-black text-slate-900 dark:text-white font-mono mt-0.5">3,450,000 {t('common.sar')}</div>
                     </div>
                 </div>
 
@@ -577,10 +626,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                     </div>
                     <div>
                         <div className="flex items-center gap-1">
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">عقد تمويل لحظي موثق</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">{t('landing.hero.verified_contract')}</span>
                             <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-ping"></span>
                         </div>
-                        <div className="text-xs font-black text-slate-900 dark:text-white font-mono mt-0.5">شحنة #GTT-9022</div>
+                        <div className="text-xs font-black text-slate-900 dark:text-white font-mono mt-0.5">{t('landing.hero.sample_shipment', { number: 'GTT-9022' })}</div>
                     </div>
                 </div>
 
@@ -608,7 +657,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             className="w-full sm:w-auto px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl font-bold text-sm sm:text-base bg-[#6320EE] hover:bg-[#5217D4] text-white shadow-xl shadow-violet-600/35 flex items-center justify-center gap-2 transition-all hover:scale-105"
                         >
                             <LayoutDashboard className="w-5 h-5 text-white" />
-                            <span>الانتقال إلى لوحة التحكم</span>
+                            <span>{t('landing.navigation.dashboard_link')}</span>
                         </Link>
                     ) : (
                         <Link
@@ -635,15 +684,15 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             {liveStats?.total_funded_tasks ? `+${Number(liveStats.total_funded_tasks).toLocaleString('en-US')}` : '+1,280'}
                         </span>
                         <span className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-                            {statsSection?.funded_tasks_label || statsSection?.stat1_label || 'مهمة لوجستية ممولة'}
+                            {getContentText(statsSection, 'funded_tasks_label', 'landing.hero.funded_tasks', 'stat1_label')}
                         </span>
                     </div>
                     <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-violet-900/30 text-center hover:border-orange-500/40 transition-colors shadow-sm">
                         <span className="block text-xl sm:text-3xl font-black font-mono text-orange-600 dark:text-orange-400 mb-1">
-                            {liveStats?.total_invested_amount ? `${Number(liveStats.total_invested_amount).toLocaleString('en-US')} ر.س` : '3,450,000 ر.س'}
+                            {liveStats?.total_invested_amount ? `${Number(liveStats.total_invested_amount).toLocaleString('en-US')} ${t('common.sar')}` : `3,450,000 ${t('common.sar')}`}
                         </span>
                         <span className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-                            {statsSection?.invested_amount_label || statsSection?.stat2_label || 'ريال حجم التمويل المنفذ'}
+                            {getContentText(statsSection, 'invested_amount_label', 'landing.hero.invested_amount', 'stat2_label')}
                         </span>
                     </div>
                     <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-violet-900/30 text-center hover:border-violet-500/40 transition-colors shadow-sm">
@@ -651,7 +700,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             {liveStats?.active_investors_count ? `+${Number(liveStats.active_investors_count).toLocaleString('en-US')}` : '+150'}
                         </span>
                         <span className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-                            {statsSection?.active_investors_label || statsSection?.stat3_label || 'مستثمر نشط بالمنصة'}
+                            {getContentText(statsSection, 'active_investors_label', 'landing.hero.active_investors', 'stat3_label')}
                         </span>
                     </div>
                     <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-violet-900/30 text-center hover:border-orange-500/40 transition-colors shadow-sm">
@@ -659,7 +708,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             {liveStats?.connected_companies_count ? `+${Number(liveStats.connected_companies_count).toLocaleString('en-US')}` : '+48'}
                         </span>
                         <span className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
-                            {statsSection?.companies_label || statsSection?.stat4_label || 'شركة لوجستية مربوطة'}
+                            {getContentText(statsSection, 'companies_label', 'landing.hero.connected_companies', 'stat4_label')}
                         </span>
                     </div>
                 </div>
@@ -670,10 +719,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center max-w-3xl mx-auto mb-16">
                         <h2 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-4">
-                            {sections?.how_it_works?.title_ar || 'كيف تعمل منصة GoTransTech في 4 خطوات بسيطة؟'}
+                            {getSectionText(sections?.how_it_works, 'title', 'landing.how.title')}
                         </h2>
                         <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                            {sections?.how_it_works?.subtitle_ar || 'دورة تمويل واستثمار مؤتمتة بالكامل تضمن السرعة والربحية والأمان لجميع الأطراف.'}
+                            {getSectionText(sections?.how_it_works, 'subtitle', 'landing.how.subtitle')}
                         </p>
                     </div>
 
@@ -699,10 +748,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
             <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-3xl mx-auto mb-16">
                     <h2 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-4">
-                        {sections?.features?.title_ar || 'حلول ومميزات مصممة خصيصاً للطرفين'}
+                        {getSectionText(sections?.features, 'title', 'landing.features.title')}
                     </h2>
                     <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base">
-                        {sections?.features?.subtitle_ar || 'مزايا استثنائية تمكّن المستثمرين من تحقيق عوائد مستمرة وتمنح شركات النقل سيولة تشغيلية فورية.'}
+                        {getSectionText(sections?.features, 'subtitle', 'landing.features.subtitle')}
                     </p>
                 </div>
 
@@ -713,10 +762,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <ShieldCheck className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                            {featuresSection?.pillar1_title || 'أمان محاسبي ونظام قيود مزدوجة'}
+                            {getContentText(featuresSection, 'pillar1_title', 'landing.features.pillar_1_title')}
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {featuresSection?.pillar1_desc || 'تدقيق محاسبي غير قابل للتلاعب (Double-Entry Ledger) يضمن سلامة كل هللة في النظام وتطابقها التام.'}
+                            {getContentText(featuresSection, 'pillar1_desc', 'landing.features.pillar_1_description')}
                         </p>
                     </div>
 
@@ -725,10 +774,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <TrendingUp className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                            {featuresSection?.pillar2_title || 'عوائد أرباح فورية وموثقة'}
+                            {getContentText(featuresSection, 'pillar2_title', 'landing.features.pillar_2_title')}
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {featuresSection?.pillar2_desc || 'تحصل على نسبتك من أرباح العمولة مباشرة في محفظتك لحظة تمويل المهمة دون انتظار انتهاء فترة التوصيل.'}
+                            {getContentText(featuresSection, 'pillar2_desc', 'landing.features.pillar_2_description')}
                         </p>
                     </div>
 
@@ -737,10 +786,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <Zap className="w-6 h-6 text-orange-500 dark:text-orange-400" />
                         </div>
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                            {featuresSection?.pillar3_title || 'ربط برمجي فائق السرعة'}
+                            {getContentText(featuresSection, 'pillar3_title', 'landing.features.pillar_3_title')}
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {featuresSection?.pillar3_desc || 'واجهات برمجية RESTful مهيأة وموثقة للربط المباشر مع أنظمة تخطيط الموارد وسجلات الشحنات بسهولة تامة.'}
+                            {getContentText(featuresSection, 'pillar3_desc', 'landing.features.pillar_3_description')}
                         </p>
                     </div>
                 </div>
@@ -755,14 +804,14 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                     <TrendingUp className="w-6 h-6" />
                                 </div>
                                 <span className="text-xs font-bold px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30 text-violet-700 dark:text-violet-300">
-                                    بوابة المستثمرين
+                                    {t('landing.features.investor_portal')}
                                 </span>
                             </div>
                             <h3 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white mb-3">
-                                {featuresSection?.investor_card_title || 'استثمار ذكي وآمن في مهام النقل اللوجستي'}
+                                {getContentText(featuresSection, 'investor_card_title', 'landing.features.investor_card_title')}
                             </h3>
                             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-                                {featuresSection?.investor_card_desc || 'نوفر للمستثمر بيئة آمنة توفر سيولة مباشرة لمهام نقل حقيقية بعوائد فورية وإدارة متكاملة للمحفظة.'}
+                                {getContentText(featuresSection, 'investor_card_desc', 'landing.features.investor_card_description')}
                             </p>
                             <ul className="space-y-3.5 mb-8">
                                 {displayInvestorFeatures.map((feat, idx) => (
@@ -777,7 +826,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             href={user ? dashboardUrl : route('register')}
                             className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-2xl bg-[#6320EE] hover:bg-[#5217D4] text-white font-bold text-xs sm:text-sm shadow-lg shadow-violet-900/30 transition-all hover:scale-[1.02]"
                         >
-                            <span>{user ? 'الانتقال إلى المحفظة الاستثمارية' : 'سجّل كمستثمر وابدأ الآن'}</span>
+                            <span>{user ? t('landing.features.investor_dashboard') : t('landing.features.investor_register')}</span>
                             <ArrowLeft className="w-4 h-4" />
                         </Link>
                     </div>
@@ -790,14 +839,14 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                     <Truck className="w-6 h-6" />
                                 </div>
                                 <span className="text-xs font-bold px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/30 text-orange-600 dark:text-orange-300">
-                                    بوابة الشركات اللوجستية
+                                    {t('landing.features.company_portal')}
                                 </span>
                             </div>
                             <h3 className="text-xl sm:text-2xl font-black text-slate-950 dark:text-white mb-3">
-                                {featuresSection?.company_card_title || 'سيولة نقدية تشغيلية فورية وتوسع بلا قيود'}
+                                {getContentText(featuresSection, 'company_card_title', 'landing.features.company_card_title')}
                             </h3>
                             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-                                {featuresSection?.company_card_desc || 'حلول تمويلية فورية تغطي مصاريف التشغيل والوقود والصيانة لكل رحلة مع ربط تقني سلس عبر الـ API.'}
+                                {getContentText(featuresSection, 'company_card_desc', 'landing.features.company_card_description')}
                             </p>
                             <ul className="space-y-3.5 mb-8">
                                 {displayCompanyFeatures.map((feat, idx) => (
@@ -812,7 +861,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             href={user ? dashboardUrl : route('register')}
                             className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-2xl bg-[#FF6B00] hover:bg-[#e05e00] text-white font-bold text-xs sm:text-sm shadow-lg shadow-orange-900/30 transition-all hover:scale-[1.02]"
                         >
-                            <span>{user ? 'لوحة تحكم الشركات' : 'انضم كشريك لوجستي واطلب الربط'}</span>
+                            <span>{user ? t('landing.features.company_dashboard') : t('landing.features.company_register')}</span>
                             <ArrowLeft className="w-4 h-4" />
                         </Link>
                     </div>
@@ -826,27 +875,27 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         <div>
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/25 text-orange-600 dark:text-orange-400 text-xs font-bold mb-4">
                                 <Truck className="w-4 h-4" />
-                                <span>للشركات اللوجستية ومزودي النقل</span>
+                                <span>{t('landing.logistics.audience')}</span>
                             </div>
                             <h2 className="text-3xl sm:text-4xl font-black text-slate-950 dark:text-white mb-6">
-                                بنية رقمية وهندسية متكاملة لتمويل أساطيل النقل البري
+                                {t('landing.logistics.title')}
                             </h2>
                             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">
-                                وفر لعملياتك اللوجستية تدفقاً نقدياً فورياً لتغطية مصاريف الوقود والتشغيل والصيانة لكل رحلة. بنية تحتية ذكية تضمن الربط السريع، حوكمة مسارات الشحن، وتأمين السيولة قبل انطلاق الشاحنة.
+                                {t('landing.logistics.description')}
                             </p>
 
                             <ul className="space-y-3 mb-8 text-sm">
                                 <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                                     <CheckCircle2 className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
-                                    <span>تغطية هندسية شاملة للمسارات ومحاور النقل البري بين كافة مدن المملكة</span>
+                                    <span>{t('landing.logistics.benefit_1')}</span>
                                 </li>
                                 <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                                     <CheckCircle2 className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
-                                    <span>حوكمة رقمية وسندات قبض ودين فورية لحماية حقوق الأسطول والمستثمر</span>
+                                    <span>{t('landing.logistics.benefit_2')}</span>
                                 </li>
                                 <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                                     <CheckCircle2 className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
-                                    <span>لوحة تحكم مركزية لمراقبة حركة الشحنات، الرصيد المتاح، والمطابقات المالية</span>
+                                    <span>{t('landing.logistics.benefit_3')}</span>
                                 </li>
                             </ul>
 
@@ -854,7 +903,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                 href={user ? dashboardUrl : route('register')}
                                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FF6B00] hover:bg-[#e05e00] text-white font-bold text-sm shadow-lg shadow-orange-500/20 transition-all hover:scale-105"
                             >
-                                <span>{user ? 'الانتقال إلى لوحة التحكم' : 'تسجيل شركة وطلب الربط اللوجستي'}</span>
+                                <span>{user ? t('landing.logistics.dashboard') : t('landing.logistics.register')}</span>
                                 <ArrowLeft className="w-4 h-4" />
                             </Link>
                         </div>
@@ -1091,10 +1140,10 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
                         <h2 className="text-3xl font-black text-slate-950 dark:text-white mb-3">
-                            {sections?.faq?.title_ar || 'الأسئلة الشائعة'}
+                            {getSectionText(sections?.faq, 'title', 'landing.faq.title')}
                         </h2>
                         <p className="text-slate-600 dark:text-slate-400 text-sm">
-                            {sections?.faq?.subtitle_ar || 'كل ما تحتاج لمعرفته حول الاستثمار والربط في منصة GoTransTech'}
+                            {getSectionText(sections?.faq, 'subtitle', 'landing.faq.subtitle')}
                         </p>
                     </div>
 
@@ -1137,18 +1186,18 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                 </Link>
 
                                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-md">
-                                    {footerSection?.description_ar || 'المنصة السعودية الذكية الأولى المتخصصة في تمويل المهام والخدمات اللوجستية، نربط بين المستثمرين وشركات النقل لتمكين النمو وتدفق السيولة السريعة بعوائد فورية وموثقة.'}
+                                    {getContentText(footerSection, 'description', 'landing.footer.description')}
                                 </p>
 
                                 {/* Trust & Regulatory Badge */}
                                 <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200 dark:border-violet-800/40 text-[11px] text-violet-700 dark:text-violet-300">
                                     <ShieldCheck className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
-                                    <span>منظومة تقنية مالية معتمدة وفق أعلى معايير الحوكمة والشفافية 🇸🇦</span>
+                                    <span>{t('landing.footer.trust_badge')}</span>
                                 </div>
 
                                 {/* Social Media Channels */}
                                 <div className="pt-1">
-                                    <span className="block text-[11px] font-bold text-slate-700 dark:text-slate-400 mb-2.5">تابعنا على شبكات التواصل الاجتماعي:</span>
+                                    <span className="block text-[11px] font-bold text-slate-700 dark:text-slate-400 mb-2.5">{t('landing.footer.follow_us')}</span>
                                     <div className="flex items-center gap-2 flex-wrap">
                                         {footerSection?.twitter_url && (
                                             <a
@@ -1156,7 +1205,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-violet-900/40 hover:border-[#6320EE] dark:hover:border-[#6320EE] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-all hover:scale-105"
-                                                title="منصة X (تويتر)"
+                                                title={t('landing.footer.x')}
                                             >
                                                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                                                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
@@ -1226,32 +1275,32 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <div className="space-y-3.5">
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
                                     <TrendingUp className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                                    <span>بوابة المستثمرين</span>
+                                    <span>{t('landing.footer.investor_portal')}</span>
                                 </h4>
                                 <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
                                     <li>
                                         <a href="#how-it-works" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            آلية التمويل اللوجستي
+                                            {t('landing.footer.investor_funding')}
                                         </a>
                                     </li>
                                     <li>
                                         <a href="#features" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            عوائد الأرباح الفورية
+                                            {t('landing.footer.instant_returns')}
                                         </a>
                                     </li>
                                     <li>
                                         <Link href={user ? dashboardUrl : route('register')} className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            فتح حساب مستثمر جديد
+                                            {t('landing.footer.new_investor')}
                                         </Link>
                                     </li>
                                     <li>
                                         <Link href={route('login')} className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            شحن المحفظة الاستثمارية
+                                            {t('landing.footer.fund_wallet')}
                                         </Link>
                                     </li>
                                     <li>
                                         <a href="#faq" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            ضمانات وحماية رأس المال
+                                            {t('landing.footer.capital_protection')}
                                         </a>
                                     </li>
                                 </ul>
@@ -1261,32 +1310,32 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <div className="space-y-3.5">
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
                                     <Truck className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-                                    <span>شركات النقل والـ API</span>
+                                    <span>{t('landing.footer.logistics_api')}</span>
                                 </h4>
                                 <ul className="space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
                                     <li>
                                         <a href="#api" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            الربط التقني عبر REST API
+                                            {t('landing.footer.rest_api')}
                                         </a>
                                     </li>
                                     <li>
                                         <Link href={user ? dashboardUrl : route('register')} className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            طلب تمويل شحنات النقل
+                                            {t('landing.footer.funding_request')}
                                         </Link>
                                     </li>
                                     <li>
                                         <Link href={route('login')} className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            توليد مفاتيح الربط البرمجي
+                                            {t('landing.footer.api_keys')}
                                         </Link>
                                     </li>
                                     <li>
                                         <a href="#features" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            سيولة وقود وصيانة الرحلات
+                                            {t('landing.footer.trip_expenses')}
                                         </a>
                                     </li>
                                     <li>
                                         <a href="#faq" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors block">
-                                            سندات الصرف وسداد الديون
+                                            {t('landing.footer.repayment')}
                                         </a>
                                     </li>
                                 </ul>
@@ -1296,7 +1345,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                             <div className="space-y-3.5">
                                 <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
                                     <PhoneCall className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-                                    <span>خدمة العملاء والدعم الفني</span>
+                                    <span>{t('landing.footer.customer_support')}</span>
                                 </h4>
 
                                 <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
@@ -1322,7 +1371,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                             <div className="w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/30 flex items-center justify-center shrink-0 group-hover:border-orange-500">
                                                 <MessageCircle className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
                                             </div>
-                                            <span className="font-mono text-xs">{footerSection.whatsapp_number} (واتساب)</span>
+                                            <span className="font-mono text-xs">{footerSection.whatsapp_number} ({t('landing.footer.whatsapp')})</span>
                                         </a>
                                     )}
 
@@ -1343,7 +1392,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                             <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 mt-0.5">
                                                 <MapPin className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
                                             </div>
-                                            <span className="text-[11px]">{footerSection.address}</span>
+                                            <span className="text-[11px]">{isAr ? footerSection.address : footerSection.address_en || t('landing.footer.default_address')}</span>
                                         </div>
                                     )}
 
@@ -1352,7 +1401,7 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                                             <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0">
                                                 <Clock className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
                                             </div>
-                                            <span>{footerSection.working_hours}</span>
+                                            <span>{isAr ? footerSection.working_hours : footerSection.working_hours_en || t('landing.footer.default_working_hours')}</span>
                                         </div>
                                     )}
                                 </div>
@@ -1363,22 +1412,22 @@ export default function LandingIndex({ sections = {}, liveStats = {} }) {
                         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
                             <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-start">
                                 <p>
-                                    {footerSection?.copyright_text || `جميع الحقوق محفوظة © ${new Date().getFullYear()} GoTransTech للتقنية المالية والخدمات اللوجستية.`}
+                                    {getContentText(footerSection, 'copyright_text', 'landing.footer.copyright').replace(':year', new Date().getFullYear())}
                                 </p>
                                 {(footerSection?.cr_number || footerSection?.tax_number) && (
                                     <div className="flex items-center gap-3 text-[11px] text-slate-500 font-mono">
-                                        {footerSection.cr_number && <span>س.ت: {footerSection.cr_number}</span>}
-                                        {footerSection.tax_number && <span>الرقم الضريبي: {footerSection.tax_number}</span>}
+                                        {footerSection.cr_number && <span>{t('landing.footer.commercial_registration', { number: footerSection.cr_number })}</span>}
+                                        {footerSection.tax_number && <span>{t('landing.footer.tax_number', { number: footerSection.tax_number })}</span>}
                                     </div>
                                 )}
                             </div>
 
                             <div className="flex items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400">
-                                <a href="#faq" className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors">شروط الاستخدام</a>
+                                <a href="#faq" className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors">{t('landing.footer.terms')}</a>
                                 <span className="text-slate-300 dark:text-slate-700">•</span>
-                                <a href="#faq" className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors">سياسة الخصوصية</a>
+                                <a href="#faq" className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors">{t('landing.footer.privacy')}</a>
                                 <span className="text-slate-300 dark:text-slate-700">•</span>
-                                <a href="#faq" className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors">مكافحة غسيل الأموال</a>
+                                <a href="#faq" className="hover:text-slate-900 dark:hover:text-slate-200 transition-colors">{t('landing.footer.anti_money_laundering')}</a>
                             </div>
                         </div>
                     </div>

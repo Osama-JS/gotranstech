@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
+import { useTranslation } from '../Utils/i18n';
 import {
     CheckCircle2,
     Clock,
@@ -19,6 +20,7 @@ import LegalAgreementModal from './LegalAgreementModal';
 export default function OnboardingStepper({
     formTemplate = null,
 }) {
+    const { t, isAr } = useTranslation();
     const { auth } = usePage().props;
     const user = auth?.user;
 
@@ -74,13 +76,13 @@ export default function OnboardingStepper({
                     </div>
                     <div>
                         <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <span>مسار تفعيل الحساب والاعتماد الرسمي</span>
+                            <span>{t('onboarding.title')}</span>
                             <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-semibold">
-                                {user?.status === 'active' ? 'مفعل' : 'قيد الاستكمال والاعتماد'}
+                                {user?.status === 'active' ? t('onboarding.status_active') : t('onboarding.status_incomplete')}
                             </span>
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            يرجى استكمال الخطوات التالية لفتح كافة ميزات التمويل وسحب الأرصدة والربط البرمجي
+                            {t('onboarding.description')}
                         </p>
                     </div>
                 </div>
@@ -92,12 +94,12 @@ export default function OnboardingStepper({
                     <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shrink-0" />
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
                         {!isAgreementSigned
-                            ? 'الخطوة الحالية المطلوبة: مراجعة وتوقيع الاتفاقية والعقد الإلكتروني للمنصة.'
+                            ? t('onboarding.guidance_sign_agreement')
                             : !isDataSubmitted
-                            ? '✓ تم توقيع العقد بنجاح! الخطوة التالية: تعبئة نموذج بيانات التوثيق والـ KYC.'
+                            ? t('onboarding.guidance_submit_kyc')
                             : !isAccountActive
-                            ? '✓ تم استكمال العقد والبيانات بنجاح! ملفك الآن قيد المراجعة والاعتماد النهائي من الإدارة.'
-                            : 'حسابك معتمد ومفعّل بالكامل.'}
+                            ? t('onboarding.guidance_pending_review')
+                            : t('onboarding.guidance_active')}
                     </span>
                 </div>
 
@@ -107,7 +109,7 @@ export default function OnboardingStepper({
                         onClick={() => setAgreementModalOpen(true)}
                         className="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] shrink-0 transition-all cursor-pointer"
                     >
-                        توقيع الاتفاقية الآن
+                        {t('onboarding.sign_agreement_now')}
                     </button>
                 ) : !isDataSubmitted ? (
                     <button
@@ -115,7 +117,7 @@ export default function OnboardingStepper({
                         onClick={() => setDataModalOpen(true)}
                         className="px-3 py-1 rounded-xl bg-[#6320EE] hover:bg-[#5219cf] text-white font-bold text-[11px] shrink-0 transition-all cursor-pointer"
                     >
-                        تعبئة بيانات KYC
+                        {t('onboarding.fill_kyc')}
                     </button>
                 ) : null}
             </div>
@@ -131,10 +133,10 @@ export default function OnboardingStepper({
                             </span>
                             <CheckCircle2 className="w-5 h-5 text-violet-600 dark:text-violet-400" />
                         </div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">طلب التسجيل</h4>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">تم استلام طلبك والتحقق من البريد بنجاح</p>
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">{t('onboarding.registration_title')}</h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{t('onboarding.registration_description')}</p>
                     </div>
-                    <span className="text-[10px] text-violet-600 dark:text-violet-400 font-bold mt-3 block">✓ مكتمل</span>
+                    <span className="text-[10px] text-violet-600 dark:text-violet-400 font-bold mt-3 block">✓ {t('onboarding.completed')}</span>
                 </div>
 
                 {/* Step 2: Agreement */}
@@ -162,24 +164,24 @@ export default function OnboardingStepper({
                                 <FileText className="w-5 h-5 text-amber-500" />
                             )}
                         </div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">توقيع الاتفاقية والعقد</h4>
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">{t('onboarding.agreement_title')}</h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             {isAgreementSigned
-                                ? `تم التوقيع بنجاح في ${new Date(user.agreement_signed_at).toLocaleDateString('ar-SA')}`
-                                : 'مطلوب مراجعة وتوقيع اتفاقية الاستخدام'}
+                                ? t('onboarding.agreement_signed_on', { date: new Date(user.agreement_signed_at).toLocaleDateString(isAr ? 'ar-SA' : 'en-US') })
+                                : t('onboarding.agreement_sign_required')}
                         </p>
                     </div>
 
                     {isAgreementSigned ? (
                         <div className="mt-3 space-y-1.5">
-                            <span className="text-[10px] text-violet-600 dark:text-violet-400 font-bold block">✓ تم التوقيع والاعتماد</span>
+                            <span className="text-[10px] text-violet-600 dark:text-violet-400 font-bold block">✓ {t('onboarding.agreement_signed')}</span>
                             <button
                                 type="button"
                                 onClick={() => setAgreementModalOpen(true)}
                                 className="w-full py-1.5 px-2.5 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-400 border border-violet-500/20 font-bold text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                             >
                                 <FileText className="w-3.5 h-3.5" />
-                                <span>عرض وثيقة العقد الموثقة</span>
+                                <span>{t('onboarding.view_signed_agreement')}</span>
                             </button>
                         </div>
                     ) : (
@@ -188,7 +190,7 @@ export default function OnboardingStepper({
                             onClick={() => setAgreementModalOpen(true)}
                             className="mt-3 w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer shadow-sm"
                         >
-                            <span>مراجعة وتوقيع الاتفاقية</span>
+                            <span>{t('onboarding.review_sign_agreement')}</span>
                             <ArrowLeft className="w-3.5 h-3.5" />
                         </button>
                     )}
@@ -223,11 +225,11 @@ export default function OnboardingStepper({
                                 <FileSpreadsheet className={`w-5 h-5 ${isAgreementSigned ? 'text-[#6320EE] dark:text-violet-400' : 'text-slate-400'}`} />
                             )}
                         </div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">البيانات والوثائق الإضافية (KYC)</h4>
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">{t('onboarding.kyc_title')}</h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             {isDataSubmitted
-                                ? 'تم إدخال كافة بيانات التوثيق المطلوبة'
-                                : 'تعبئة الهوية والحساب البنكي ونموذج التوثيق'}
+                                ? t('onboarding.kyc_submitted')
+                                : t('onboarding.kyc_fill_details')}
                         </p>
                     </div>
 
@@ -237,7 +239,7 @@ export default function OnboardingStepper({
                             onClick={() => setDataModalOpen(true)}
                             className="text-[10px] text-blue-500 hover:underline mt-3 block text-start font-semibold"
                         >
-                            تعديل البيانات المدخلة
+                            {t('onboarding.edit_submitted_data')}
                         </button>
                     ) : (
                         <button
@@ -250,7 +252,7 @@ export default function OnboardingStepper({
                                     : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
                             }`}
                         >
-                            <span>تعبئة نموذج التوثيق</span>
+                            <span>{t('onboarding.fill_verification_form')}</span>
                             <ArrowLeft className="w-3.5 h-3.5" />
                         </button>
                     )}
@@ -283,13 +285,13 @@ export default function OnboardingStepper({
                                 <Clock className={`w-5 h-5 ${isAgreementSigned && isDataSubmitted ? 'text-orange-500' : 'text-slate-400'}`} />
                             )}
                         </div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">الاعتماد والتفعيل النهائي</h4>
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1">{t('onboarding.activation_title')}</h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             {isAccountActive
-                                ? 'الحساب مفعّل بالكامل وجاهز للتمويل'
+                                ? t('onboarding.account_active')
                                 : (isAgreementSigned && isDataSubmitted 
-                                    ? 'الملف مكتمل وبانتظار اعتماد الإدارة' 
-                                    : 'مراجعة وتأكيد الاعتماد من إدارة المنصة')}
+                                    ? t('onboarding.pending_admin_approval')
+                                    : t('onboarding.admin_review_required'))}
                         </p>
                     </div>
 
@@ -301,8 +303,10 @@ export default function OnboardingStepper({
                         }`}
                     >
                         {isAccountActive
-                            ? '✓ نشط ومفعل'
-                            : (isAgreementSigned && isDataSubmitted ? '⏳ قيد مراجعة وتفعيل الإدارة' : 'بانتظار الخطوات السابقة')}
+                            ? `✓ ${t('onboarding.status_active')}`
+                            : (isAgreementSigned && isDataSubmitted
+                                ? `⏳ ${t('onboarding.status_pending_review')}`
+                                : t('onboarding.status_waiting_steps'))}
                     </span>
                 </div>
             </div>
@@ -324,12 +328,12 @@ export default function OnboardingStepper({
             <Modal
                 isOpen={dataModalOpen}
                 onClose={() => setDataModalOpen(false)}
-                title="تعبئة نموذج البيانات والوثائق الإضافية"
+                title={t('onboarding.modal_title')}
                 maxWidth="max-w-2xl"
             >
                 <form onSubmit={handleSubmitData} className="space-y-4">
                     <p className="text-xs text-slate-400">
-                        يرجى تعبئة الحقول المطلوبة بدقة لتسريع مراجعة وتفعيل حسابك من قبل الإدارة.
+                        {t('onboarding.modal_description')}
                     </p>
 
                     <DynamicFormRenderer
@@ -345,14 +349,14 @@ export default function OnboardingStepper({
                             onClick={() => setDataModalOpen(false)}
                             className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-medium"
                         >
-                            إلغاء
+                            {t('common.cancel')}
                         </button>
                         <button
                             type="submit"
                             disabled={dynProcessing}
                             className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition-all disabled:opacity-50"
                         >
-                            {dynProcessing ? 'جاري الحفظ...' : 'حفظ البيانات الإضافية'}
+                            {dynProcessing ? t('common.submitting') : t('onboarding.save_data')}
                         </button>
                     </div>
                 </form>
